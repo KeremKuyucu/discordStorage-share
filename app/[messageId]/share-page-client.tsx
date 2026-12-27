@@ -275,7 +275,7 @@ export default function SharePageClient({ messageId, manifest, release }: ShareP
               {!manifest.expiresAt && (
                 <p className="ephemeral-note">
                   <Clock size={13} />
-                  Share links expire after a few days.
+                  Share links expire after about 24 hours.
                 </p>
               )}
             </div>

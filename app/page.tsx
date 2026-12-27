@@ -279,7 +279,7 @@ export default async function HomePage() {
                 <strong>Experimental, open source project:</strong> Discord is a real-time
                 communication platform, not an official cloud storage service. Keep a separate backup
                 of critical, confidential or irreplaceable files. The Discord CDN links behind a share
-                link expire after a few days.
+                link expire after about 24 hours.
               </p>
             </div>
           </div>
