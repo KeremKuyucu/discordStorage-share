@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kk.discordstorage",
+      "sha256_cert_fingerprints": [
+        "34:5A:BE:27:E7:CA:5D:1B:72:3E:8B:EC:D5:D9:C0:12:B2:0F:50:54:54:15:E0:2B:0E:79:1D:E9:9E:09:FD:50"
+      ]
+    }
+  }
+]
