@@ -1,9 +1,6 @@
 import Link from "next/link"
 import type { SVGProps } from "react"
-
-export const APP_VERSION = "0.6.1-beta"
-export const GITHUB_REPO = "https://github.com/KeremKuyucu/DiscordStorage"
-export const GITHUB_RELEASES = "https://github.com/KeremKuyucu/DiscordStorage/releases/latest"
+import { GITHUB_RELEASES, GITHUB_REPO } from "@/lib/release"
 
 export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -22,37 +19,37 @@ export function Backdrop() {
   )
 }
 
-export function Nav({ minimal = false }: { minimal?: boolean }) {
+export function Nav({ minimal = false, version }: { minimal?: boolean; version: string | null }) {
   return (
     <header className="nav">
       <div className="wrap nav__inner">
-        <Link href="/" className="brand" aria-label="DiscordStorage ana sayfa">
+        <Link href="/" className="brand" aria-label="DiscordStorage home">
           <img src="/logo.png" alt="" width={30} height={30} className="brand__img" />
           <span>DiscordStorage</span>
-          <span className="brand__ver">v{APP_VERSION}</span>
+          {version && <span className="brand__ver">v{version}</span>}
         </Link>
 
-        <nav className="nav__links" aria-label="Üst menü">
+        <nav className="nav__links" aria-label="Main menu">
           {!minimal && (
             <>
-              <a href="#link-ac" className="nav__link nav__link--hide-sm">
-                Link aç
+              <a href="#open-link" className="nav__link nav__link--hide-sm">
+                Open link
               </a>
-              <a href="#nasil-calisir" className="nav__link nav__link--hide-sm">
-                Nasıl çalışır
+              <a href="#how-it-works" className="nav__link nav__link--hide-sm">
+                How it works
               </a>
-              <a href="#ozellikler" className="nav__link nav__link--hide-sm">
-                Özellikler
+              <a href="#features" className="nav__link nav__link--hide-sm">
+                Features
               </a>
             </>
           )}
-          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--sm">
+          <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--sm" aria-label="GitHub">
             <GitHubIcon width={15} height={15} />
-            GitHub
+            <span className="nav__gh">GitHub</span>
           </a>
-          <a href={GITHUB_RELEASES} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--sm">
-            İndir
-          </a>
+          <Link href="/#download" className="btn btn--primary btn--sm">
+            Download
+          </Link>
         </nav>
       </div>
     </header>
@@ -64,14 +61,14 @@ export function Footer() {
     <footer className="footer">
       <div className="wrap footer__inner">
         <span>
-          © {new Date().getFullYear()} DiscordStorage · GPL-3.0 açık kaynak. Discord ile resmi bir bağı yoktur.
+          © {new Date().getFullYear()} DiscordStorage · GPL-3.0 open source. Not affiliated with Discord.
         </span>
         <div className="footer__links">
           <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
           <a href={GITHUB_RELEASES} target="_blank" rel="noopener noreferrer">
-            Sürümler
+            Releases
           </a>
           <a href="https://keremkk.com.tr" target="_blank" rel="noopener noreferrer">
             Kerem Kuyucu

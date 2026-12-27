@@ -21,20 +21,21 @@ export function snowflakeToDate(id: string): string | null {
   try {
     const ms = Number(BigInt(id) >> BigInt(22)) + DISCORD_EPOCH
     if (!Number.isFinite(ms) || ms < DISCORD_EPOCH || ms > Date.now() + 86_400_000) return null
-    return formatTrDate(new Date(ms))
+    return formatDate(new Date(ms))
   } catch {
     return null
   }
 }
 
-function formatTrDate(date: Date): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+function formatDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Europe/Istanbul",
+    timeZone: "UTC",
+    timeZoneName: "short",
   }).format(date)
 }
 
@@ -47,7 +48,7 @@ function parseDiscordExpiry(partUrl: string): { expiresAt: string; isExpired: bo
     const exMs = parseInt(exHex, 16) * 1000
     if (!Number.isFinite(exMs) || exMs < DISCORD_EPOCH) return null
     return {
-      expiresAt: formatTrDate(new Date(exMs)),
+      expiresAt: formatDate(new Date(exMs)),
       isExpired: exMs < Date.now(),
     }
   } catch {
@@ -92,7 +93,7 @@ export async function fetchShareManifest(messageId: string): Promise<ShareManife
       attachments?: Array<{ filename: string; url: string; size: number }>
     }
 
-    const msgDate = msg.timestamp ? formatTrDate(new Date(msg.timestamp)) : sharedAt
+    const msgDate = msg.timestamp ? formatDate(new Date(msg.timestamp)) : sharedAt
     const attachment = msg.attachments?.[0]
     if (!attachment || !attachment.filename.endsWith(".txt")) {
       return { status: "not_found", sharedAt: msgDate }

@@ -29,10 +29,10 @@ export async function uploadFileToDiscord(
   channelId: string = DISCORD_CHANNEL_ID,
 ): Promise<DiscordMessage> {
   if (!DISCORD_BOT_TOKEN) {
-    throw new Error("DISCORD_BOT_TOKEN ortam değişkeni ayarlanmamış.")
+    throw new Error("DISCORD_BOT_TOKEN is not set.")
   }
   if (!channelId) {
-    throw new Error("Discord kanal kimliği sağlanmadı.")
+    throw new Error("No Discord channel ID was given.")
   }
 
   const formData = new FormData()
@@ -48,8 +48,8 @@ export async function uploadFileToDiscord(
 
   if (!response.ok) {
     const errorText = await response.text()
-    console.error("Discord'a dosya yüklenirken hata:", errorText)
-    throw new Error(`Discord'a dosya yüklenemedi: ${response.status} ${response.statusText} - ${errorText}`)
+    console.error("Discord upload error:", errorText)
+    throw new Error(`Could not upload to Discord: ${response.status} ${response.statusText} - ${errorText}`)
   }
 
   return response.json()
@@ -60,10 +60,10 @@ export async function getDiscordMessage(
   channelId: string = DISCORD_CHANNEL_ID,
 ): Promise<DiscordMessage> {
   if (!DISCORD_BOT_TOKEN) {
-    throw new Error("DISCORD_BOT_TOKEN ortam değişkeni ayarlanmamış.")
+    throw new Error("DISCORD_BOT_TOKEN is not set.")
   }
   if (!channelId) {
-    throw new Error("Discord kanal kimliği sağlanmadı.")
+    throw new Error("No Discord channel ID was given.")
   }
 
   const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages/${messageId}`, {
@@ -74,8 +74,8 @@ export async function getDiscordMessage(
 
   if (!response.ok) {
     const errorText = await response.text()
-    console.error("Discord mesajı alınırken hata:", errorText)
-    throw new Error(`Discord mesajı alınamadı: ${response.status} ${response.statusText} - ${errorText}`)
+    console.error("Discord message error:", errorText)
+    throw new Error(`Could not read the Discord message: ${response.status} ${response.statusText} - ${errorText}`)
   }
 
   return response.json()
@@ -84,7 +84,7 @@ export async function getDiscordMessage(
 export async function downloadFileFromDiscord(url: string): Promise<Response> {
   const response = await fetch(url)
   if (!response.ok) {
-    throw new Error(`Discord'dan dosya indirilemedi: ${response.status} ${response.statusText}`)
+    throw new Error(`Could not download from Discord: ${response.status} ${response.statusText}`)
   }
   return response
 }

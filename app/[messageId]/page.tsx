@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { fetchShareManifest, isValidMessageId } from "@/lib/share-manifest"
+import { OG_IMAGE } from "@/lib/og"
+import { getLatestRelease } from "@/lib/release"
 import SharePageClient from "./share-page-client"
 
 interface PageProps {
@@ -12,8 +14,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!messageId || !isValidMessageId(messageId)) {
     return {
-      title: "Sayfa bulunamadı — DiscordStorage",
-      description: "Geçersiz veya eksik paylaşım bağlantısı.",
+      title: "Page not found — DiscordStorage",
+      description: "This share link is invalid or incomplete.",
     }
   }
 
@@ -21,26 +23,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (info.status === "not_found") {
     return {
-      title: "Paylaşım bulunamadı — DiscordStorage",
-      description: "Bu paylaşım bağlantısı kaldırılmış veya geçersiz olabilir.",
+      title: "Share not found — DiscordStorage",
+      description: "This share link may be invalid or removed.",
     }
   }
 
   const fileTitle = info.fileName
     ? `${info.fileName} — DiscordStorage`
-    : "Paylaşılan Dosya — DiscordStorage"
+    : "Shared file — DiscordStorage"
 
   const description = info.fileName
-    ? `${info.fileName} dosyası DiscordStorage ile paylaşıldı. Uygulamada açıp indirebilirsin.`
-    : `DiscordStorage üzerinden paylaşılan dosya (ID: ${messageId}). Uygulamada açıp indirebilirsin.`
+    ? `${info.fileName} was shared with DiscordStorage. Open it in the app to download.`
+    : "A file was shared with DiscordStorage. Open it in the app to download."
 
   return {
     title: fileTitle,
     description,
     openGraph: {
-      title: info.fileName ?? "Seninle bir dosya paylaşıldı",
+      title: info.fileName ?? "A file was shared with you",
       description,
       type: "website",
+      images: [OG_IMAGE],
     },
   }
 }
@@ -52,7 +55,7 @@ export default async function SharePage({ params }: PageProps) {
     notFound()
   }
 
-  const manifest = await fetchShareManifest(messageId)
+  const [manifest, release] = await Promise.all([fetchShareManifest(messageId), getLatestRelease()])
 
-  return <SharePageClient messageId={messageId} manifest={manifest} />
+  return <SharePageClient messageId={messageId} manifest={manifest} release={release} />
 }

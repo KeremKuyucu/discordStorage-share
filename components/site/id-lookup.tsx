@@ -37,21 +37,21 @@ export default function IdLookup() {
             setValue(e.target.value)
             if (error) setError(false)
           }}
-          placeholder="Paylaşım linki veya 17–20 haneli dosya ID'si"
-          aria-label="Paylaşım linki veya dosya ID'si"
+          placeholder="Share link or 17–20 digit file ID"
+          aria-label="Share link or file ID"
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
         />
         <button type="submit" className="btn btn--primary" style={{ height: 40, padding: "0 16px" }}>
-          Aç
+          Open
           <ArrowRight size={15} />
         </button>
       </div>
       <p className={`lookup__hint ${error ? "lookup__hint--error" : ""}`} role={error ? "alert" : undefined}>
         {error
-          ? "Geçerli bir paylaşım linki veya mesaj ID'si bulunamadı."
-          : "Örn. 1364928174629183512 veya discordstorage-share.vercel.app/..."}
+          ? "That does not contain a valid share link or file ID."
+          : "e.g. 1364928174629183512 or discordstorage-share.vercel.app/..."}
       </p>
     </form>
   )

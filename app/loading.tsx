@@ -14,7 +14,7 @@ export default function Loading() {
             style={{ borderRadius: 12, display: "block" }}
           />
         </div>
-        <p style={{ color: "var(--fg-2)", fontSize: 14 }}>Yükleniyor…</p>
+        <p style={{ color: "var(--fg-2)", fontSize: 14 }}>Loading…</p>
       </div>
     </>
   )

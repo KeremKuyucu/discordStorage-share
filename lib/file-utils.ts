@@ -20,7 +20,7 @@ export async function combineFileChunks(
   for (const url of chunkUrls) {
     const response = await fetch(url)
     if (!response.ok) {
-      throw new Error(`Parça indirilemedi: ${url} - ${response.statusText}`)
+      throw new Error(`Could not download part: ${url} - ${response.statusText}`)
     }
     parts.push(await response.blob())
   }

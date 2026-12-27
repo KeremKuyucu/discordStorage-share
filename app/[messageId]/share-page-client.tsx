@@ -11,8 +11,8 @@ import {
   Clock,
   CloudDownload,
   Copy,
-  Download,
   File,
+
   FileArchive,
   FileAudio,
   FileCode,
@@ -20,15 +20,20 @@ import {
   FileText,
   FileVideo,
   Layers,
+  Monitor,
+  
   Rocket,
   ShieldCheck,
+  Smartphone,
 } from "lucide-react"
-import { Backdrop, Footer, GITHUB_RELEASES, Nav } from "@/components/site/chrome"
+import { Backdrop, Footer, Nav } from "@/components/site/chrome"
+import type { ReleaseInfo } from "@/lib/release"
 import type { ShareManifestInfo } from "@/lib/share-manifest"
 
 interface SharePageClientProps {
   messageId: string
   manifest: ShareManifestInfo
+  release: ReleaseInfo
 }
 
 function FileTypeIcon({ fileName }: { fileName?: string }) {
@@ -60,7 +65,7 @@ async function writeClipboard(text: string) {
   }
 }
 
-export default function SharePageClient({ messageId, manifest }: SharePageClientProps) {
+export default function SharePageClient({ messageId, manifest, release }: SharePageClientProps) {
   const [copiedId, setCopiedId] = useState(false)
   const [copiedHash, setCopiedHash] = useState(false)
   const [launching, setLaunching] = useState(false)
@@ -92,24 +97,23 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
       <>
         <Backdrop />
         <div className="page">
-          <Nav minimal />
+          <Nav minimal version={release.version} />
           <main className="share">
             <div className="share-card fade-up">
               <div className="share-card__header">
                 <div className="file-badge file-badge--warn">
                   <AlertTriangle size={26} />
                 </div>
-                <div className="share-card__kicker">Bulunamadı</div>
-                <h1 className="share-card__title">Bu paylaşım artık mevcut değil</h1>
+                <div className="share-card__kicker">Not found</div>
+                <h1 className="share-card__title">This share is no longer available</h1>
                 <p className="share-card__sub">
-                  Bağlantı hatalı olabilir veya paylaşım kaydı silinmiş olabilir. Dosyayı gönderen
-                  kişiden yeni bir paylaşım linki isteyebilirsin.
+                  The link may be wrong, or the share may have been deleted. Ask the sender for a new share link.
                 </p>
               </div>
               <div className="share-card__body">
                 <Link href="/" className="btn btn--secondary btn--block">
                   <ArrowLeft size={16} />
-                  Ana sayfaya dön
+                  Back to home
                 </Link>
               </div>
             </div>
@@ -129,7 +133,7 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
     <>
       <Backdrop />
       <div className="page">
-        <Nav minimal />
+        <Nav minimal version={release.version} />
 
         <main className="share">
           <div className="share-card fade-up">
@@ -139,22 +143,22 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
               </div>
 
               <div className="share-card__kicker">
-                {isExpired ? "Süresi dolmuş olabilir" : "Paylaşılan dosya"}
+                {isExpired ? "May have expired" : "Shared file"}
               </div>
 
               <h1 className="share-card__title">
-                {manifest.fileName ?? "Seninle bir dosya paylaşıldı"}
+                {manifest.fileName ?? "A file was shared with you"}
               </h1>
 
               <p className="share-card__sub">
                 {isExpired
-                  ? "Discord CDN indirme bağlantılarının süresi dolmuş görünüyor. Gönderenden yeni link isteyebilirsin."
-                  : "DiscordStorage ile indirilir, parçalar birleştirilir ve SHA-256 ile doğrulanır."}
+                  ? "The Discord download links seem to have expired. Ask the sender for a new link."
+                  : "DiscordStorage downloads the file and verifies it with SHA-256."}
               </p>
 
               <div className="meta-row">
                 {manifest.sharedAt && (
-                  <span className="meta-pill" title="Paylaşım tarihi">
+                  <span className="meta-pill" title="Shared on">
                     <CalendarClock size={13} />
                     {manifest.sharedAt}
                   </span>
@@ -163,7 +167,7 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
                 {manifest.totalParts && (
                   <span className="meta-pill">
                     <Layers size={13} />
-                    {manifest.totalParts === 1 ? "Tek parça" : `${manifest.totalParts} parça`}
+                    {manifest.totalParts === 1 ? "1 part" : `${manifest.totalParts} parts`}
                   </span>
                 )}
 
@@ -172,17 +176,17 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
                     type="button"
                     onClick={copyHash}
                     className={`meta-pill meta-pill--btn ${copiedHash ? "meta-pill--ok" : ""}`}
-                    title={`SHA-256 kopyala: ${manifest.sha256}`}
+                    title={`Copy SHA-256: ${manifest.sha256}`}
                   >
                     {copiedHash ? <Check size={13} /> : <ShieldCheck size={13} />}
-                    {copiedHash ? "SHA-256 kopyalandı" : `SHA-256: ${shortHash}`}
+                    {copiedHash ? "SHA-256 copied" : `SHA-256: ${shortHash}`}
                   </button>
                 )}
 
                 {manifest.expiresAt && (
                   <span className={`meta-pill ${isExpired ? "meta-pill--warn" : ""}`}>
                     <Clock size={13} />
-                    {isExpired ? "Süresi doldu" : `Geçerlilik: ${manifest.expiresAt}`}
+                    {isExpired ? "Expired" : `Expires ${manifest.expiresAt}`}
                   </span>
                 )}
               </div>
@@ -193,34 +197,33 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
                 <div className="notice notice--warn" role="alert">
                   <AlertTriangle size={16} />
                   <div>
-                    Paylaşım bağlantıları Discord CDN limitleri nedeniyle geçicidir. Dosya sahibinin
-                    uygulamadan tekrar <strong>Paylaş</strong> demesi gerekir.
+                    Share links are temporary because Discord limits how long its file links work. The owner needs to press <strong>Share</strong> in the app again.
                   </div>
                 </div>
               )}
 
               <div>
                 <div className="field-label">
-                  <span>Dosya ID</span>
+                  <span>File ID</span>
                   <span style={{ fontWeight: 500, textTransform: "none", letterSpacing: 0 }}>
-                    Kopyalamak için tıkla
+                    Click to copy
                   </span>
                 </div>
                 <button
                   type="button"
                   className="id-field"
                   onClick={copyId}
-                  aria-label={`Dosya ID'sini kopyala: ${messageId}`}
+                  aria-label={`Copy file ID: ${messageId}`}
                 >
                   <span className="id-field__value">{messageId}</span>
                   <span className={`id-field__btn ${copiedId ? "is-copied" : ""}`}>
                     {copiedId ? (
                       <>
-                        <Check size={14} /> Kopyalandı
+                        <Check size={14} /> Copied
                       </>
                     ) : (
                       <>
-                        <Copy size={14} /> Kopyala
+                        <Copy size={14} /> Copy
                       </>
                     )}
                   </span>
@@ -236,12 +239,12 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
                 {launching ? (
                   <>
                     <Check size={18} />
-                    Uygulama açılıyor…
+                    Opening the app…
                   </>
                 ) : (
                   <>
                     <Rocket size={18} />
-                    DiscordStorage&apos;da Aç
+                    Open in DiscordStorage
                   </>
                 )}
               </button>
@@ -250,32 +253,29 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
                 <div className="notice" role="status">
                   <Check size={16} />
                   <div>
-                    <strong>ID panoya kopyalandı.</strong> Uygulama açıldığında indirme onayı
-                    görünecek. Açılmadıysa uygulama yüklü olmayabilir —{" "}
-                    <a href={GITHUB_RELEASES} target="_blank" rel="noopener noreferrer">
-                      Windows veya Android için indir
-                    </a>
-                    .
+                    <strong>ID copied to the clipboard.</strong> The app will ask you to confirm the download. If nothing
+                    opened, the app may not be installed; you can download it below.
                   </div>
                 </div>
               )}
 
-              <div className="divider-text">uygulaman yok mu?</div>
+              <div className="divider-text">don&apos;t have the app?</div>
 
-              <a
-                href={GITHUB_RELEASES}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--secondary btn--block"
-              >
-                <Download size={17} />
-                Uygulamayı İndir (Windows · Android)
-              </a>
+              <div className="platforms">
+                <a href={release.windowsUrl} className="btn btn--secondary">
+                  <Monitor size={17} />
+                  Windows
+                </a>
+                <a href={release.androidUrl} className="btn btn--secondary">
+                  <Smartphone size={17} />
+                  Android
+                </a>
+              </div>
 
               {!manifest.expiresAt && (
                 <p className="ephemeral-note">
                   <Clock size={13} />
-                  Paylaşım linkleri birkaç gün geçerlidir.
+                  Share links expire after a few days.
                 </p>
               )}
             </div>
@@ -283,38 +283,37 @@ export default function SharePageClient({ messageId, manifest }: SharePageClient
 
           <details className="howto">
             <summary>
-              Elle nasıl indirilir?
+              How to download manually
               <ChevronDown size={15} />
             </summary>
             <ol className="howto__list">
               <li>
                 <span className="howto__n">1</span>
                 <div>
-                  <h4>Uygulamayı kur ve aç</h4>
+                  <h4>Install and open the app</h4>
                   <p>
-                    DiscordStorage&apos;ı Windows 10+ veya Android 10+ cihazına GitHub Releases
-                    sayfasından indirip aç.
+                    Download DiscordStorage for Windows 10+ or Android 10+ with the buttons above, then open it.
                   </p>
                 </div>
               </li>
               <li>
                 <span className="howto__n">2</span>
                 <div>
-                  <h4>Dosya ID&apos;sini kopyala</h4>
-                  <p>Yukarıdaki ID kutusuna tıkla; 17–20 haneli kimlik panoya kopyalanır.</p>
+                  <h4>Copy the file ID</h4>
+                  <p>Click the ID box above to copy the ID to your clipboard.</p>
                 </div>
               </li>
               <li>
                 <span className="howto__n">3</span>
                 <div>
-                  <h4>Uygulamadan indir</h4>
+                  <h4>Download from the app</h4>
                   <p>
-                    Üst çubuktaki{" "}
+                    Press{" "}
                     <span className="inline-chip">
-                      <CloudDownload size={12} /> Paylaşılan dosyayı indir
+                      <CloudDownload size={12} /> Download shared file
                     </span>{" "}
-                    simgesine bas, ID&apos;yi yapıştır ve <strong>İndir</strong>&apos;e tıkla. Dosya
-                    doğrulanarak İndirilenler klasörüne kaydedilir.
+                    in the top bar, paste the ID and click <strong>Download</strong>. The file is verified and saved to your
+                    Downloads folder.
                   </p>
                 </div>
               </li>
